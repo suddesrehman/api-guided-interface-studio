@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- **Backend is the user's own Express + MongoDB REST API, not Lovable Cloud.** Why: the API already exists and owns all data and auth. Do not add a database, server functions or Supabase for app data.
+- **Every API call goes through `src/lib/api.ts`** (`api`, `download`, `assetUrl`). Why: one place for the base address, the `Authorization: Bearer` header, the error format and 401 handling.
+- **Sign-in is a JWT kept in localStorage, exposed by `src/hooks/use-auth.tsx`.** Why: the API contract requires it. Pages behind sign-in live under `src/routes/_authenticated/`, whose layout sets `ssr: false`; they read data with `useQuery` in the browser, not in SSR loaders, because the server has no token.
+- **List filters, sort, page and tabs live in the URL** via `strSearch`/`mergeSearch` in `src/lib/format.ts`.
+- **Enum values the API accepts are listed once in `src/lib/options.ts`.**
